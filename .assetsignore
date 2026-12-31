@@ -1,0 +1,11 @@
+.git
+.gitignore
+.assetsignore
+.wrangler
+wrangler.jsonc
+wrangler.toml
+tests
+node_modules
+package.json
+package-lock.json
+*.log
