@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "Weather or Not",
-  "short_name": "Weather or Not",
+  "name": "LocaWeather",
+  "short_name": "LocaWeather",
   "description": "Hyperlocal client-side weather nowcasting using live NEXRAD radar optical flow and Open-Meteo 15-minute fallback.",
   "start_url": "./",
   "scope": "./",

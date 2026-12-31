@@ -1,5 +1,5 @@
 /**
- * Weather or Not — Radar Nowcasting Web Worker (ES Module)
+ * LocaWeather — Radar Nowcasting Web Worker (ES Module)
  * Fetches the last 3 timestamped IEM NEXRAD N0R WMS tiles (-10m, -5m, now),
  * decodes pixels via OffscreenCanvas, runs Lucas-Kanade optical flow +
  * semi-Lagrangian backward extrapolation, and transfers bitmaps + dBZ grid.

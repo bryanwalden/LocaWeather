@@ -16,7 +16,7 @@ import {
   evaluateStormAlert,
 } from './stormWatchCore.js';
 
-export const ALERT_STORAGE_KEY = 'weatherOrNot.alerts.v1';
+export const ALERT_STORAGE_KEY = 'locaWeather.alerts.v1';
 const NOTIFICATION_ICON = './icons/icon-192.png';
 const NOTIFICATION_TAG = 'rain-eta-alert';
 const TOAST_AUTO_HIDE_MS = 10000;

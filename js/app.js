@@ -1,5 +1,5 @@
 /**
- * Weather or Not — Main App Orchestrator
+ * LocaWeather — Main App Orchestrator
  * Zero-build ES module coordinating geolocation, Radar Web Worker, Open-Meteo,
  * blending, high-DPI radar canvas, timeline rendering, and settings drawer.
  */

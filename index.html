@@ -8,9 +8,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="Weather or Not">
+  <meta name="apple-mobile-web-app-title" content="LocaWeather">
   <meta name="description" content="Hyperlocal client-side weather nowcasting using live NEXRAD radar optical flow and Open-Meteo 15-minute fallback. No backend or API keys required.">
-  <title>Weather or Not — Hyperlocal Radar Nowcast</title>
+  <title>LocaWeather — Hyperlocal Radar Nowcast</title>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
@@ -30,7 +30,7 @@
           <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
         </svg>
         <div class="brand-text">
-          <span class="brand-name">Weather or Not</span>
+          <span class="brand-name">LocaWeather</span>
           <div class="location-row">
             <span id="location-label" class="location-label">Locating…</span>
             <span class="location-sep" aria-hidden="true">·</span>
@@ -40,7 +40,7 @@
       </div>
 
       <div class="header-actions">
-        <button id="install-btn" type="button" class="install-btn" aria-label="Install Weather or Not" hidden>
+        <button id="install-btn" type="button" class="install-btn" aria-label="Install LocaWeather" hidden>
           <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 3v12"/>
             <polyline points="7 10 12 15 17 10"/>
@@ -372,9 +372,9 @@
   </dialog>
 
   <dialog id="ios-install-dialog" class="ios-install-dialog" closedby="any" aria-labelledby="ios-install-title">
-    <h1 id="ios-install-title" class="ios-install-title">Install Weather or Not</h1>
+    <h1 id="ios-install-title" class="ios-install-title">Install LocaWeather</h1>
     <p class="ios-install-body">
-      To install Weather or Not on your iPhone/iPad: tap the Share button in Safari, then choose &ldquo;Add to Home Screen&rdquo;.
+      To install LocaWeather on your iPhone/iPad: tap the Share button in Safari, then choose &ldquo;Add to Home Screen&rdquo;.
     </p>
     <form method="dialog" class="ios-install-actions">
       <button type="submit" class="btn-primary" autofocus>Got it</button>

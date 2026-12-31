@@ -1,12 +1,12 @@
 /**
- * Weather or Not — Service Worker
+ * LocaWeather — Service Worker
  * Precaches the static app shell for offline launches on Cloudflare Pages.
  * Cross-origin live weather/radar APIs always go directly to the network.
  */
 
-const CACHE_NAME = 'weather-or-not-v4';
+const CACHE_NAME = 'locaweather-v1';
 
-const IDB_NAME = 'weather-or-not-db';
+const IDB_NAME = 'locaweather-db';
 const IDB_STORE = 'kv';
 const IDB_VERSION = 1;
 const PERIODIC_SYNC_TAG = 'weather-check';

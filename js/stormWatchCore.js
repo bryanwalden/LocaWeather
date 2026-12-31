@@ -7,7 +7,7 @@ export const ALERT_HORIZON_MINUTES = 15;
 export const ALERT_COOLDOWN_MS = 30 * 60 * 1000; // 30 minutes
 export const STORM_WATCH_REFRESH_MS = 150 * 1000; // 2.5 minutes
 
-export const IDB_NAME = 'weather-or-not-db';
+export const IDB_NAME = 'locaweather-db';
 export const IDB_STORE = 'kv';
 export const IDB_VERSION = 1;
 

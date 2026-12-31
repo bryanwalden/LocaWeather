@@ -7,7 +7,7 @@
  * 4. Safe default fallback (Chicago, IL)
  */
 
-export const STORAGE_KEY = 'weatherOrNot.settings.v1';
+export const STORAGE_KEY = 'locaWeather.settings.v1';
 
 export const PRESET_LOCATIONS = [
   { id: 'chicago', name: 'Chicago, IL', lat: 41.8781, lon: -87.6298 },
