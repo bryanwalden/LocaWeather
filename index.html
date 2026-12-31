@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#070b12">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Weather or Not">
+  <meta name="description" content="Hyperlocal client-side weather nowcasting using live NEXRAD radar optical flow and Open-Meteo 15-minute fallback. No backend or API keys required.">
+  <title>Weather or Not — Hyperlocal Radar Nowcast</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link visually-hidden">Skip to main content</a>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand-group">
+        <svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="9" opacity="0.45"/>
+          <circle cx="12" cy="12" r="5" opacity="0.7"/>
+          <path d="M12 12 L18 7"/>
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+        </svg>
+        <div class="brand-text">
+          <span class="brand-name">Weather or Not</span>
+          <div class="location-row">
+            <span id="location-label" class="location-label">Locating…</span>
+            <span class="location-sep" aria-hidden="true">·</span>
+            <span id="location-source" class="location-source">Auto</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="install-btn" type="button" class="install-btn" aria-label="Install Weather or Not" hidden>
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3v12"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <path d="M5 20h14"/>
+          </svg>
+          <span class="install-btn-label">Install App</span>
+        </button>
+        <button id="refresh-btn" type="button" class="icon-btn" aria-label="Refresh radar and forecast">
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+        <button
+          id="settings-open-btn"
+          type="button"
+          class="icon-btn"
+          aria-label="Location and settings"
+          aria-expanded="false"
+          aria-controls="settings-drawer"
+        >
+          <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content" class="app-main" tabindex="-1">
+      <div id="live-status" class="visually-hidden" aria-live="polite" aria-atomic="true"></div>
+      <div id="forecast-error" class="alert-banner" role="alert" hidden></div>
+
+      <!-- Hero Nowcast Card -->
+      <section id="hero-section" class="hero-card" data-severity="clear" aria-labelledby="hero-headline">
+        <div class="hero-top-row">
+          <span id="hero-badge" class="source-badge">LIVE RADAR NOWCAST</span>
+          <span id="hero-updated" class="updated-label">Updating…</span>
+        </div>
+
+        <h1 id="hero-headline" class="hero-headline">Checking local radar…</h1>
+        <p id="hero-subline" class="hero-subline">Fetching NEXRAD base reflectivity and 15-minute forecast</p>
+
+        <dl class="metrics-grid">
+          <div class="metric-tile">
+            <dt>Conditions</dt>
+            <dd id="meta-temp">—</dd>
+          </div>
+          <div class="metric-tile">
+            <dt>Storm Motion</dt>
+            <dd id="meta-motion">Scanning…</dd>
+          </div>
+          <div class="metric-tile">
+            <dt>Confidence</dt>
+            <dd id="meta-confidence">—</dd>
+          </div>
+          <div class="metric-tile">
+            <dt>Wind</dt>
+            <dd id="meta-wind">—</dd>
+          </div>
+          <div class="metric-tile">
+            <dt>Humidity</dt>
+            <dd id="meta-humidity">—</dd>
+          </div>
+          <div class="metric-tile">
+            <dt>Cell Trend</dt>
+            <dd id="meta-trend">—</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- Storm Watch Mode Panel -->
+      <section id="storm-watch-card" class="panel-card storm-watch-card" aria-labelledby="storm-watch-heading">
+        <div class="storm-watch-header">
+          <div class="storm-watch-title-group">
+            <h2 id="storm-watch-heading" class="panel-title">Storm Watch Mode</h2>
+            <span id="wakelock-badge" class="wakelock-badge" hidden>
+              <span class="wakelock-dot" aria-hidden="true"></span>
+              <span>Screen Awake</span>
+            </span>
+          </div>
+          <button id="test-alert-btn" type="button" class="chip-btn">Test Alert</button>
+        </div>
+
+        <div class="storm-watch-toggles">
+          <label class="watch-toggle">
+            <input id="alert-toggle" type="checkbox">
+            <span>Alert me when rain is &lt;15 min away</span>
+          </label>
+          <label class="watch-toggle">
+            <input id="wakelock-toggle" type="checkbox">
+            <span>Keep Screen On (Storm Watch Mode)</span>
+          </label>
+          <label class="watch-toggle">
+            <input id="chime-toggle" type="checkbox">
+            <span>Sound Chime</span>
+          </label>
+        </div>
+
+        <p id="storm-watch-helper" class="storm-watch-helper" aria-live="polite" hidden></p>
+        <p class="storm-watch-note">Active while app is open. Enable &ldquo;Keep Screen On&rdquo; for continuous desk/tablet monitoring.</p>
+      </section>
+
+      <div class="dashboard-grid">
+        <!-- Mini Radar Preview Card -->
+        <section class="panel-card radar-card" aria-labelledby="radar-heading">
+          <div class="panel-header">
+            <h2 id="radar-heading" class="panel-title">Base Reflectivity Radar</h2>
+            <span id="radar-timestamp" class="mono-pill">Latest</span>
+          </div>
+
+          <div id="radar-notice" class="radar-notice" role="status" hidden>
+            <div class="radar-notice-text">
+              <strong id="radar-notice-title">Live radar tiles unavailable</strong>
+              <p id="radar-notice-body">Using Open-Meteo 15-minute forecast instead.</p>
+            </div>
+            <button id="radar-retry-btn" type="button" class="btn-secondary">Retry Radar</button>
+          </div>
+
+          <div class="radar-frame-wrap">
+            <canvas
+              id="radar-canvas"
+              class="radar-canvas"
+              width="400"
+              height="400"
+              aria-label="Interactive NEXRAD reflectivity radar preview centered on your location with storm motion arrow"
+            ></canvas>
+          </div>
+
+          <p id="radar-inspector" class="radar-inspector" aria-live="polite">
+            Hover or tap radar to inspect reflectivity &amp; rain rate.
+          </p>
+
+          <div class="radar-controls">
+            <div class="frame-group" role="group" aria-label="Radar frame timestamp">
+              <button type="button" class="chip-btn" data-frame-idx="0" aria-pressed="false">-10m</button>
+              <button type="button" class="chip-btn" data-frame-idx="1" aria-pressed="false">-5m</button>
+              <button type="button" class="chip-btn is-active" data-frame-idx="2" aria-pressed="true">Now</button>
+            </div>
+            <button id="radar-play-btn" type="button" class="chip-btn play-btn" aria-pressed="false">
+              <svg id="radar-play-icon" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="currentColor">
+                <path data-icon="play" d="M8 5v14l11-7z"/>
+                <path data-icon="pause" d="M7 5h3v14H7zM14 5h3v14h-3z" style="display:none"/>
+              </svg>
+              <span id="radar-play-label">Loop</span>
+            </button>
+          </div>
+
+          <div class="dbz-legend" aria-label="NEXRAD reflectivity color scale in dBZ">
+            <span class="legend-item"><span class="swatch" style="--c:#00ff00"></span>20</span>
+            <span class="legend-item"><span class="swatch" style="--c:#009000"></span>30</span>
+            <span class="legend-item"><span class="swatch" style="--c:#ffff00"></span>35</span>
+            <span class="legend-item"><span class="swatch" style="--c:#ff9000"></span>45</span>
+            <span class="legend-item"><span class="swatch" style="--c:#ff0000"></span>50</span>
+            <span class="legend-item"><span class="swatch" style="--c:#ff00f0"></span>65+ dBZ</span>
+          </div>
+        </section>
+
+        <!-- 2-Hour Precipitation Timeline -->
+        <section class="panel-card timeline-card" aria-labelledby="timeline-heading">
+          <div class="panel-header">
+            <h2 id="timeline-heading" class="panel-title">Next 2 Hours</h2>
+            <span class="mono-pill">5-min steps</span>
+          </div>
+
+          <p id="timeline-summary" class="timeline-summary">Waiting for radar &amp; forecast…</p>
+
+          <div class="timeline-wrap">
+            <div id="timeline-chart" class="timeline-chart" role="list" aria-label="Precipitation intensity forecast for the next 120 minutes"></div>
+            <div class="timeline-seam" aria-hidden="true">
+              <span class="seam-label">45m blend</span>
+            </div>
+          </div>
+
+          <div class="timeline-axis" aria-hidden="true">
+            <span>Now</span>
+            <span>30m</span>
+            <span>45m</span>
+            <span>60m</span>
+            <span>90m</span>
+            <span>120m</span>
+          </div>
+
+          <div class="timeline-legend">
+            <span class="legend-chip"><span class="dot dot-radar" aria-hidden="true"></span>Radar (0–45 min)</span>
+            <span class="legend-chip"><span class="dot dot-model" aria-hidden="true"></span>Open-Meteo (45–120 min)</span>
+          </div>
+
+          <div class="how-it-works">
+            <details>
+              <summary>How this nowcast works</summary>
+              <ul>
+                <li>Fetches the last 3 NEXRAD base reflectivity tiles (<code>-10m</code>, <code>-5m</code>, <code>now</code>) from Iowa State Mesonet WMS inside a Web Worker.</li>
+                <li>Filters clutter below <code>18 dBZ</code> and converts reflectivity to rain rate using Marshall-Palmer (Z = 200·R<sup>1.6</sup>).</li>
+                <li>Tracks storm velocity with multi-scale Lucas-Kanade optical flow over 9×9 active windows and runs semi-Lagrangian backward extrapolation from your exact coordinates.</li>
+                <li>Blends with Open-Meteo <code>minutely_15</code> for 45–120 min, or seamlessly falls back when radar is clear, offline, or outside US coverage.</li>
+              </ul>
+            </details>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="app-footer">
+      <span>Data: Iowa State Mesonet NEXRAD N0R · Open-Meteo · ipwho.is</span>
+      <span>100% client-side · Zero API keys</span>
+    </footer>
+  </div>
+
+  <!-- Settings & Location Drawer (Modern Web Guidance native <dialog> scroll-snap pattern) -->
+  <dialog class="Drawer" id="settings-drawer" aria-labelledby="settings-title">
+    <div class="Drawer-scroller">
+      <div class="Drawer-sheet">
+        <div class="drawer-header">
+          <h1 id="settings-title" class="drawer-title">Location &amp; Settings</h1>
+          <button id="settings-close-btn" type="button" class="icon-btn" aria-label="Close settings" autofocus>
+            <svg aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="M6 6l12 12M18 6L6 18"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="drawer-body">
+          <!-- City Search -->
+          <section class="drawer-section" aria-labelledby="search-heading">
+            <h2 id="search-heading" class="section-label">Search City</h2>
+            <search>
+              <form id="city-search-form" class="search-form" novalidate>
+                <label for="city-search-input" class="visually-hidden">City or town name</label>
+                <input
+                  id="city-search-input"
+                  name="q"
+                  type="search"
+                  placeholder="e.g. Kansas City, Miami, Seattle"
+                  autocomplete="off"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                >
+                <button type="submit" class="btn-primary">Search</button>
+              </form>
+            </search>
+            <p id="city-search-status" class="field-hint" aria-live="polite"></p>
+            <ul id="city-search-results" class="search-results"></ul>
+          </section>
+
+          <!-- Manual Lat/Lon Override -->
+          <section class="drawer-section">
+            <form id="coord-form" class="coord-form" novalidate>
+              <fieldset class="drawer-fieldset">
+                <legend class="section-label">Manual Coordinates</legend>
+                <div class="coord-grid">
+                  <div class="field">
+                    <label for="lat-input">Latitude</label>
+                    <input
+                      id="lat-input"
+                      name="latitude"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      aria-describedby="lat-hint lat-error"
+                      required
+                    >
+                    <span id="lat-hint" class="field-hint">-90 to 90</span>
+                    <span id="lat-error" class="field-error" aria-live="polite"></span>
+                  </div>
+                  <div class="field">
+                    <label for="lon-input">Longitude</label>
+                    <input
+                      id="lon-input"
+                      name="longitude"
+                      type="text"
+                      inputmode="decimal"
+                      autocomplete="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      aria-describedby="lon-hint lon-error"
+                      required
+                    >
+                    <span id="lon-hint" class="field-hint">-180 to 180</span>
+                    <span id="lon-error" class="field-error" aria-live="polite"></span>
+                  </div>
+                </div>
+                <button type="submit" class="btn-primary btn-block">Apply Coordinates</button>
+                <p id="coord-status" class="field-hint" aria-live="polite"></p>
+              </fieldset>
+            </form>
+          </section>
+
+          <!-- Quick Presets -->
+          <section class="drawer-section" aria-labelledby="presets-heading">
+            <h2 id="presets-heading" class="section-label">Quick Locations</h2>
+            <div id="preset-buttons" class="preset-grid">
+              <button type="button" class="btn-secondary btn-preset-auto" data-preset="auto">Use My Location (GPS / IP)</button>
+              <button type="button" class="btn-secondary" data-preset="city" data-lat="41.8781" data-lon="-87.6298" data-label="Chicago, IL">Chicago, IL</button>
+              <button type="button" class="btn-secondary" data-preset="city" data-lat="47.6062" data-lon="-122.3321" data-label="Seattle, WA">Seattle, WA</button>
+              <button type="button" class="btn-secondary" data-preset="city" data-lat="25.7617" data-lon="-80.1918" data-label="Miami, FL">Miami, FL</button>
+              <button type="button" class="btn-secondary" data-preset="city" data-lat="32.7767" data-lon="-96.7970" data-label="Dallas, TX">Dallas, TX</button>
+            </div>
+          </section>
+
+          <!-- Units & Refresh -->
+          <section class="drawer-section">
+            <fieldset id="units-fieldset" class="drawer-fieldset">
+              <legend class="section-label">Units</legend>
+              <div class="radio-row">
+                <label class="radio-option">
+                  <input type="radio" name="units" value="imperial" checked>
+                  <span>Imperial (°F, mph, mi)</span>
+                </label>
+                <label class="radio-option">
+                  <input type="radio" name="units" value="metric">
+                  <span>Metric (°C, km/h, km)</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <label class="check-option">
+              <input id="auto-refresh-toggle" type="checkbox" checked>
+              <span>Auto-refresh every 5 minutes</span>
+            </label>
+          </section>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="ios-install-dialog" class="ios-install-dialog" closedby="any" aria-labelledby="ios-install-title">
+    <h1 id="ios-install-title" class="ios-install-title">Install Weather or Not</h1>
+    <p class="ios-install-body">
+      To install Weather or Not on your iPhone/iPad: tap the Share button in Safari, then choose &ldquo;Add to Home Screen&rdquo;.
+    </p>
+    <form method="dialog" class="ios-install-actions">
+      <button type="submit" class="btn-primary" autofocus>Got it</button>
+    </form>
+  </dialog>
+
+  <div id="storm-toast" class="storm-toast" role="status" aria-live="polite" hidden>
+    <svg class="storm-toast-icon" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+    </svg>
+    <div class="storm-toast-text">
+      <strong id="storm-toast-title">Rain Approaching</strong>
+      <span id="storm-toast-body"></span>
+    </div>
+    <button id="storm-toast-close" type="button" class="icon-btn storm-toast-close" aria-label="Dismiss alert">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M6 6l12 12M18 6L6 18"/>
+      </svg>
+    </button>
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
